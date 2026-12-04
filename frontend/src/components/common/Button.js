@@ -4,7 +4,7 @@ const StyledBtn = styled.button`
   width: 100%;
   height: 50px;
   color: white;
-  background-color: #999;
+  background-color: var(--muted-btn);
   font-size: 15px;
   font-weight: 700;
   border: none;
@@ -15,11 +15,11 @@ const StyledBtn = styled.button`
   ${({ $enabled }) =>
     $enabled &&
     css`
-      background-color: orange;
+      background-color: var(--primary);
       cursor: pointer;
 
       &:active {
-        background-color: #e69500;
+        background-color: var(--primary-active);
       }
     `}
 `;

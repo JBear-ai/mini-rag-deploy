@@ -6,9 +6,9 @@ const Item = styled.li`
   flex-direction: column;
   gap: 6px;
   padding: 16px 20px;
-  background-color: white;
+  background-color: var(--surface);
   border-radius: 12px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px var(--shadow);
   cursor: pointer;
   transition: transform 0.1s;
 
@@ -30,16 +30,16 @@ const Meta = styled.div`
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  color: #888;
+  color: var(--text-2);
 `;
 
 // [RAG] 색인 상태 배지
 const INDEX_LABEL = {
-  READY: { text: "검색 가능", bg: "#dcfce7", color: "#166534" },
-  INDEXING: { text: "색인 중", bg: "#e5e7eb", color: "#374151" },
-  FAILED: { text: "색인 실패", bg: "#fee2e2", color: "#991b1b" },
+  READY: { text: "검색 가능", bg: "var(--ok-bg)", color: "var(--ok-fg)" },
+  INDEXING: { text: "색인 중", bg: "var(--neutral-bg)", color: "var(--neutral-fg)" },
+  FAILED: { text: "색인 실패", bg: "var(--err-bg)", color: "var(--err-fg)" },
 };
-const NOT_INDEXED = { text: "미색인", bg: "#f3f4f6", color: "#6b7280" };
+const NOT_INDEXED = { text: "미색인", bg: "var(--surface-2)", color: "var(--text-2)" };
 
 const Badge = styled.span`
   align-self: flex-start;

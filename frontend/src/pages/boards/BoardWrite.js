@@ -30,13 +30,13 @@ const TextArea = styled.textarea`
   padding: 1em;
   font-size: 15px;
   font-family: inherit;
-  border: 1px solid #999;
+  border: 1px solid var(--border-strong);
   border-radius: 18px;
   outline: none;
   resize: vertical;
 
   &:focus {
-    border-color: orange;
+    border-color: var(--primary);
   }
 `;
 
@@ -49,7 +49,7 @@ const CancelBtn = styled.button`
   width: 100%;
   height: 50px;
   color: white;
-  background-color: #999;
+  background-color: var(--muted-btn);
   font-size: 15px;
   font-weight: 700;
   border: none;

@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styled from "styled-components";
 import AxiosApi from "../../api/AxiosApi";
 import Button from "../../components/common/Button";
+import useFetch from "../../hooks/useFetch";
 
 const Container = styled.div`
   max-width: 720px;
@@ -13,9 +14,9 @@ const Container = styled.div`
 const Card = styled.article`
   padding: 24px;
   margin-bottom: 16px;
-  background-color: white;
+  background-color: var(--surface);
   border-radius: 12px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px var(--shadow);
 `;
 
 const Title = styled.h1`
@@ -28,9 +29,9 @@ const Meta = styled.div`
   justify-content: space-between;
   padding-bottom: 16px;
   margin-bottom: 16px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-soft);
   font-size: 13px;
-  color: #888;
+  color: var(--text-2);
 `;
 
 // 줄바꿈(\n)을 그대로 보여주기 위해 pre-wrap 사용
@@ -47,7 +48,7 @@ const CommentHeading = styled.h3`
   font-size: 16px;
 
   span {
-    color: orange;
+    color: var(--primary);
   }
 `;
 
@@ -65,13 +66,13 @@ const TextArea = styled.textarea`
   padding: 1em;
   font-size: 14px;
   font-family: inherit;
-  border: 1px solid #999;
+  border: 1px solid var(--border-strong);
   border-radius: 18px;
   outline: none;
   resize: vertical;
 
   &:focus {
-    border-color: orange;
+    border-color: var(--primary);
   }
 `;
 
@@ -83,7 +84,7 @@ const CommentList = styled.ul`
 
 const CommentItem = styled.li`
   padding: 12px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-soft);
 
   &:last-child {
     border-bottom: none;
@@ -95,11 +96,11 @@ const CommentMeta = styled.div`
   justify-content: space-between;
   margin-bottom: 6px;
   font-size: 13px;
-  color: #888;
+  color: var(--text-2);
 
   b {
     margin-right: 8px;
-    color: #333;
+    color: var(--text);
   }
 `;
 
@@ -112,7 +113,7 @@ const CommentText = styled.p`
 const DeleteBtn = styled.button`
   padding: 0;
   font-size: 13px;
-  color: #e74c3c;
+  color: var(--danger);
   background: none;
   border: none;
   cursor: pointer;
@@ -122,12 +123,12 @@ const Empty = styled.p`
   margin: 0;
   text-align: center;
   font-size: 14px;
-  color: #888;
+  color: var(--text-2);
 `;
 
 const BackBtn = styled.button`
   padding: 10px 18px;
-  background-color: #999;
+  background-color: var(--muted-btn);
   color: white;
   font-weight: 700;
   border: none;
@@ -139,8 +140,8 @@ const IndexFail = styled.div`
   margin-top: 12px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--err-bg);
+  color: var(--err-fg);
   font-size: 13px;
   display: flex;
   justify-content: space-between;
@@ -150,7 +151,7 @@ const IndexFail = styled.div`
     border: none;
     border-radius: 6px;
     padding: 4px 10px;
-    background: #dc2626;
+    background: var(--danger);
     color: white;
     cursor: pointer;
   }
@@ -158,8 +159,11 @@ const IndexFail = styled.div`
 
 const BoardDetail = () => {
   const { boardId } = useParams(); // 주소의 :boardId 값
-  const [board, setBoard] = useState();
-  const [comments, setComments] = useState([]); // 댓글 목록
+  // [9장] 상세·댓글 조회: useFetch 두 번 (boardId 가 바뀌면 다시 조회)
+  const { data: board, error: boardError, setData: setBoard } = useFetch(
+    () => AxiosApi.boardDetail(boardId), [boardId]);
+  const { data: comments, reload: fetchComments } = useFetch(
+    () => AxiosApi.commentList(boardId), [boardId], []);
   const [commentText, setCommentText] = useState(""); // 댓글 입력값
   const nav = useNavigate();
 
@@ -179,37 +183,13 @@ const BoardDetail = () => {
     }
   };
 
-  // 게시글 상세 조회: GET /board/{id}
+  // 상세 조회 실패(없는 글 등) → 목록으로
   useEffect(() => {
-    const fetchDetail = async () => {
-      try {
-        const res = await AxiosApi.boardDetail(boardId);
-        console.log(res.data);
-        setBoard(res.data);
-      } catch (err) {
-        console.error(err);
-        alert("게시글을 불러오지 못했습니다.");
-        nav("/board");
-      }
-    };
-    fetchDetail();
-  }, [boardId, nav]);
-
-  // 댓글 목록 조회: GET /comment/list/{boardId}
-  // 등록/삭제 후에도 다시 호출해야 하므로 useEffect 밖에 정의
-  const fetchComments = useCallback(async () => {
-    try {
-      const res = await AxiosApi.commentList(boardId);
-      console.log(res.data);
-      setComments(res.data);
-    } catch (err) {
-      console.error(err);
+    if (boardError) {
+      alert("게시글을 불러오지 못했습니다.");
+      nav("/board");
     }
-  }, [boardId]);
-
-  useEffect(() => {
-    fetchComments();
-  }, [fetchComments]);
+  }, [boardError, nav]);
 
   // 댓글 등록: POST /comment/write
   const onCommentSubmit = async (e) => {

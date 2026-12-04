@@ -13,21 +13,21 @@ const NODE_LABEL = {
 };
 
 const NODE_COLOR = {
-  rewrite: ["#dbeafe", "#1e40af"],
-  generate: ["#dcfce7", "#166534"],
-  abstain: ["#ffedd5", "#9a3412"],
+  rewrite: ["var(--info-bg)", "var(--info-fg)"],
+  generate: ["var(--ok-bg)", "var(--ok-fg)"],
+  abstain: ["var(--warn-bg)", "var(--warn-fg)"],
 };
 
 const Box = styled.div`
-  background: white;
+  background: var(--surface);
   border-radius: 12px;
   padding: 16px 20px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-  border-left: 5px solid ${(p) => (p.$abstained ? "#f97316" : "#4f46e5")};
+  box-shadow: 0 1px 4px var(--shadow);
+  border-left: 5px solid ${(p) => (p.$abstained ? "#f97316" : "var(--accent)")};
 `;
 const Question = styled.p`
   margin: 0 0 8px;
-  color: #6b7280;
+  color: var(--text-2);
   font-size: 14px;
 `;
 const Answer = styled.p`
@@ -36,8 +36,8 @@ const Answer = styled.p`
 `;
 const Cite = styled.button`
   border: none;
-  background: #eef2ff;
-  color: #4f46e5;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 700;
   border-radius: 4px;
   padding: 0 4px;
@@ -47,7 +47,7 @@ const Cite = styled.button`
 const Heading = styled.h4`
   margin: 12px 0 6px;
   font-size: 14px;
-  color: #374151;
+  color: var(--text);
 `;
 const SourceList = styled.ol`
   margin: 0;
@@ -61,17 +61,17 @@ const LinkBtn = styled.button`
   border: none;
   background: none;
   padding: 0;
-  color: #2563eb;
+  color: var(--link);
   cursor: pointer;
   font-size: 14px;
 `;
 const Meta = styled.span`
-  color: #9ca3af;
+  color: var(--text-3);
   font-size: 12px;
 `;
 const Snippet = styled.p`
   margin: 2px 0 0;
-  color: #6b7280;
+  color: var(--text-2);
   font-size: 13px;
 `;
 const TraceRow = styled.div`
@@ -85,8 +85,8 @@ const Node = styled.span`
   padding: 2px 8px;
   border-radius: 99px;
   font-weight: 600;
-  background: ${(p) => (NODE_COLOR[p.$node] ?? ["#e5e7eb"])[0]};
-  color: ${(p) => (NODE_COLOR[p.$node] ?? ["", "#374151"])[1]};
+  background: ${(p) => (NODE_COLOR[p.$node] ?? ["var(--neutral-bg)"])[0]};
+  color: ${(p) => (NODE_COLOR[p.$node] ?? ["", "var(--text)"])[1]};
 `;
 
 // 답변 속 [#3] 표시를 누르면 해당 게시글을 연다
@@ -141,7 +141,7 @@ const AnswerView = ({ question, result, onOpenBoard }) => {
         {trace.map((node, i) => (
           <span key={i}>
             {i > 0 && (
-              <span style={{ color: "#9ca3af", marginRight: 4 }}>→</span>
+              <span style={{ color: "var(--text-3)", marginRight: 4 }}>→</span>
             )}
             <Node $node={node} title={node}>
               {NODE_LABEL[node] ?? node}

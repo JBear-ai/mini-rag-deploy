@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import AxiosApi from "../../api/AxiosApi";
+import useFetch from "../../hooks/useFetch";
 
 const Container = styled.div`
   max-width: 720px;
@@ -24,7 +24,7 @@ const Title = styled.h1`
 const CreateBtn = styled.button`
   padding: 10px 18px;
   color: white;
-  background-color: orange;
+  background-color: var(--primary);
   font-size: 14px;
   font-weight: 700;
   border: none;
@@ -45,37 +45,25 @@ const Item = styled.li`
   display: flex;
   justify-content: space-between;
   padding: 16px 20px;
-  background-color: white;
+  background-color: var(--surface);
   border-radius: 12px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px var(--shadow);
   cursor: pointer;
   span {
     font-size: 13px;
-    color: #888;
+    color: var(--text-2);
   }
 `;
 
 const Empty = styled.p`
   text-align: center;
-  color: #888;
+  color: var(--text-2);
 `;
 
 const ChatList = () => {
-  const [rooms, setRooms] = useState([]);
   const nav = useNavigate();
-
-  // 채팅방 목록 조회: GET /chat/list
-  useEffect(() => {
-    const fetchRooms = async () => {
-      try {
-        const res = await AxiosApi.chatList();
-        setRooms(res.data);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchRooms();
-  }, []);
+  // [9장] 채팅방 목록 조회: GET /chat/list
+  const { data: rooms, loading } = useFetch(() => AxiosApi.chatList(), [], []);
 
   return (
     <Container>
@@ -83,7 +71,9 @@ const ChatList = () => {
         <Title>채팅방</Title>
         <CreateBtn onClick={() => nav("/chat/create")}>방 만들기</CreateBtn>
       </Top>
-      {rooms.length === 0 ? (
+      {loading ? (
+        <Empty>불러오는 중...</Empty>
+      ) : rooms.length === 0 ? (
         <Empty>열려 있는 채팅방이 없습니다.</Empty>
       ) : (
         <List>

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Button from "../components/common/Button";
 import Input from "../components/common/Input";
 import AxiosApi from "../api/AxiosApi";
+import useDebounce from "../hooks/useDebounce";
 
 /* ───────── 정규식 ───────── */
 // 이메일: 공백·@ 없는 문자 + @ + 도메인 + . + 2자 이상 최상위 도메인
@@ -50,18 +51,18 @@ const Message = styled.p`
   min-height: 18px;
   text-align: right;
   font-size: 12px;
-  color: ${({ $valid }) => ($valid ? "#2e9e4f" : "#e5484d")};
+  color: ${({ $valid }) => ($valid ? "var(--success)" : "var(--danger)")};
 `;
 
 const BottomText = styled.p`
   margin-top: 8px;
   text-align: center;
   font-size: 14px;
-  color: #666;
+  color: var(--text-2);
 
   a {
     margin-left: 6px;
-    color: orange;
+    color: var(--primary);
     font-weight: 700;
     text-decoration: none;
   }
@@ -83,43 +84,39 @@ const Signup = () => {
   const isPwdCheck = inputPwdCheck !== "" && inputPwd === inputPwdCheck;
   const isName = NAME_REGEX.test(inputName);
 
-  /* 정규식 통과 후에만 서버에 중복 확인 요청
-     - 0.5초 디바운스: 입력이 멈췄을 때만 요청
+  /* [9장] 정규식 통과 후에만 서버에 중복 확인 요청
+     - useDebounce: 입력이 0.5초 멈춘 뒤의 값만 돌려줌 (타이머 코드는 훅 안으로)
      - ignore 플래그: 늦게 도착한 이전 응답이 최신 결과를 덮어쓰지 않게 함 */
+  const debouncedEmail = useDebounce(inputEmail, 500);
+  const isTyping = inputEmail !== debouncedEmail; // 아직 입력 중 (0.5초가 안 지남)
+
   useEffect(() => {
-    if (!isEmail) {
+    if (!EMAIL_REGEX.test(debouncedEmail)) {
       setEmailStatus("idle");
       return;
     }
-
     setEmailStatus("checking");
     let ignore = false;
-
-    const timer = setTimeout(async () => {
-      try {
-        const res = await AxiosApi.memberExist(inputEmail);
-        if (ignore) return;
+    AxiosApi.memberExist(debouncedEmail)
+      .then((res) => {
         // 서버가 '이미 존재하면 true'를 반환한다고 가정
-        setEmailStatus(res.data === true ? "duplicate" : "available");
-      } catch (err) {
-        if (!ignore) setEmailStatus("error");
-      }
-    }, 500);
-
+        if (!ignore) setEmailStatus(res.data === true ? "duplicate" : "available");
+      })
+      .catch(() => !ignore && setEmailStatus("error"));
     return () => {
       ignore = true;
-      clearTimeout(timer);
     };
-  }, [inputEmail, isEmail]);
+  }, [debouncedEmail]);
 
   // 형식 OK + 중복 아님 이어야 최종 통과
-  const isEmailOk = isEmail && emailStatus === "available";
+  const isEmailOk = isEmail && !isTyping && emailStatus === "available";
   const isAllValid = isEmailOk && isPwd && isPwdCheck && isName;
 
   // 이메일 메시지 문구
   const getEmailMessage = () => {
     if (!inputEmail) return "";
     if (!isEmail) return "이메일 형식이 올바르지 않습니다.";
+    if (isTyping) return "중복 확인 중...";
     switch (emailStatus) {
       case "checking":
         return "중복 확인 중...";

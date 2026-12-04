@@ -19,20 +19,20 @@ const Form = styled.form`
 const Input = styled.input`
   flex: 1;
   padding: 10px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   font-size: 15px;
 `;
 const Select = styled.select`
   padding: 0 10px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
 `;
 const AskBtn = styled.button`
   padding: 0 18px;
   border: none;
   border-radius: 8px;
-  background: ${(p) => (p.disabled ? "#a5b4fc" : "#4f46e5")};
+  background: ${(p) => (p.disabled ? "var(--accent-disabled)" : "var(--accent)")};
   color: white;
   font-weight: 600;
   cursor: ${(p) => (p.disabled ? "default" : "pointer")};

@@ -27,8 +27,8 @@
   --info-bg: #dbeafe;    --info-fg: #1e40af;
   --warn-bg: #ffedd5;    --warn-fg: #9a3412;
   --neutral-bg: #e5e7eb; --neutral-fg: #374151;
-  --violet-bg: #ede9fe;  --violet-fg: #5b21b6;   /* 12차시 Agent 노드 */
-  --teal-bg: #ccfbf1;    --teal-fg: #115e59;     /* 12차시 도구 호출 */
+  --violet-bg: #ede9fe;  --violet-fg: #5b21b6;
+  --teal-bg: #ccfbf1;    --teal-fg: #115e59;
 
   color-scheme: light;   /* 스크롤바·기본 입력창도 테마를 따름 */
 }
@@ -69,5 +69,14 @@ body {
   background-color: var(--bg);
   color: var(--text);
   transition: background-color 0.2s, color 0.2s;
-  /* font-family 등 기존 내용은 그대로 */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
 }

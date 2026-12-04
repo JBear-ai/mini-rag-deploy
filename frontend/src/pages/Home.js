@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import AxiosApi from "../api/AxiosApi";
+import useFetch from "../hooks/useFetch";
+import useAuth from "../hooks/useAuth";
 import MENUS from "../components/layout/menu";
 
 const Container = styled.div`
@@ -20,7 +22,7 @@ const Hello = styled.div`
   }
   p {
     margin: 0;
-    color: #6b7280;
+    color: var(--text-2);
   }
 `;
 
@@ -44,8 +46,8 @@ const AskBox = styled.form`
   button {
     padding: 0 18px;
     font-weight: 700;
-    color: #4f46e5;
-    background: white;
+    color: var(--accent);
+    background: var(--surface);
     border: none;
     border-radius: 10px;
     cursor: pointer;
@@ -55,7 +57,7 @@ const AskBox = styled.form`
 const SectionTitle = styled.h2`
   margin: 0 0 12px;
   font-size: 16px;
-  color: #374151;
+  color: var(--text);
 `;
 
 // 화면 너비에 맞춰 1~3열로 자동 배치
@@ -68,8 +70,8 @@ const Cards = styled.div`
 const Card = styled.button`
   text-align: left;
   padding: 20px;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-top: 4px solid ${(p) => p.$color};
   border-radius: 14px;
   cursor: pointer;
@@ -79,7 +81,7 @@ const Card = styled.button`
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 16px var(--shadow);
   }
   .icon {
     font-size: 28px;
@@ -87,13 +89,13 @@ const Card = styled.button`
   h3 {
     margin: 8px 0 6px;
     font-size: 18px;
-    color: #111827;
+    color: var(--text);
   }
   p {
     margin: 0;
     font-size: 13px;
     line-height: 1.5;
-    color: #6b7280;
+    color: var(--text-2);
   }
 `;
 
@@ -101,8 +103,8 @@ const Recent = styled.ul`
   list-style: none;
   margin: 0;
   padding: 0;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
 
@@ -112,14 +114,14 @@ const Recent = styled.ul`
     gap: 12px;
     padding: 12px 16px;
     font-size: 14px;
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid var(--border-soft);
     cursor: pointer;
   }
   li:last-child {
     border-bottom: none;
   }
   li:hover {
-    background: #f9fafb;
+    background: var(--surface-2);
   }
   .title {
     overflow: hidden;
@@ -128,7 +130,7 @@ const Recent = styled.ul`
   }
   .meta {
     flex-shrink: 0;
-    color: #9ca3af;
+    color: var(--text-3);
     font-size: 12px;
   }
 `;
@@ -136,24 +138,19 @@ const Recent = styled.ul`
 const Empty = styled.p`
   margin: 0;
   padding: 16px;
-  color: #9ca3af;
+  color: var(--text-3);
   font-size: 14px;
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
 `;
 
 const Home = () => {
   const nav = useNavigate();
   const [question, setQuestion] = useState("");
-  const [recent, setRecent] = useState([]);
-  const email = localStorage.getItem("email");
-
-  // 최근 게시글 5개
-  useEffect(() => {
-    AxiosApi.boardList()
-      .then((res) => setRecent(res.data.slice(0, 5)))
-      .catch((err) => console.error(err));
-  }, []);
+  const { email } = useAuth();
+  // [9장] 최근 게시글 5개
+  const { data: boards } = useFetch(() => AxiosApi.boardList(), [], []);
+  const recent = boards.slice(0, 5);
 
   const onAsk = (e) => {
     e.preventDefault();

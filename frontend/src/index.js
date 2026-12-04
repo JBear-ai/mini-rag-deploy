@@ -3,7 +3,9 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
-import { ThemeProvider, getInitialTheme } from "./context/ThemeContext";
+import { ThemeProvider, getInitialTheme } from './context/ThemeContext';
+
+// [9장] 첫 화면을 그리기 전에 테마를 먼저 적용 (새로고침 때 흰 화면이 번쩍이는 것 방지)
 document.documentElement.dataset.theme = getInitialTheme();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import styled from "styled-components";
 import Button from "../components/common/Button";
 import Input from "../components/common/Input";
 import AxiosApi from "../api/AxiosApi";
+import useAuth from "../hooks/useAuth";
 
 // 화면 전체를 차지하고, 가운데에 로그인 박스를 배치
 const Container = styled.div`
@@ -34,11 +35,11 @@ const SignupText = styled.p`
   margin-top: 8px;
   text-align: center;
   font-size: 14px;
-  color: #666;
+  color: var(--text-2);
 
   a {
     margin-left: 6px;
-    color: orange;
+    color: var(--primary);
     font-weight: 700;
     text-decoration: none;
   }
@@ -67,7 +68,7 @@ const Login = () => {
   const [inputEmail, setInputEmail] = useState("");
   const [inputPwd, setInputPwd] = useState("");
 
-  const nav = useNavigate();
+  const { saveLogin } = useAuth(); // [9장] 토큰 저장은 커스텀 훅에서
 
   // 둘 다 입력돼야 버튼 활성화
   const isValid = inputEmail.trim() !== "" && inputPwd !== "";
@@ -80,11 +81,7 @@ const Login = () => {
       const response = await AxiosApi.memberLogin(inputEmail, inputPwd);
       console.log(response.data);
       // 응답: { grantType, accessToken, accessTokenExpiresIn, refreshToken, refreshTokenExpiresIn }
-      localStorage.setItem("accessToken", response.data.accessToken);
-      localStorage.setItem("refreshToken", response.data.refreshToken);
-      localStorage.setItem("email", inputEmail); // 화면 표시용 (내 댓글 삭제 버튼 등)
-      localStorage.setItem("isLogin", "TRUE");
-      nav("/home", { replace: true }); // 뒤로가기로 로그인 화면에 다시 오지 않도록
+      saveLogin(response.data, inputEmail); // 토큰 저장 → /home (replace)
     } catch (err) {
       // 실패 시 서버가 401 + { message, code } 응답
       alert(err.response?.data?.message ?? "이메일 또는 비밀번호가 틀립니다.");
