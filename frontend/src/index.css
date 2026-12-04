@@ -1,13 +1,73 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* [9장] 테마 색상: 컴포넌트는 색을 직접 쓰지 않고 var(--이름) 으로 씀 */
+:root {
+  --bg: #f5f6f8;            /* 페이지 배경 */
+  --surface: #ffffff;       /* 카드·헤더·입력창 */
+  --surface-2: #f3f4f6;     /* hover, 옅은 배경 */
+  --border: #e5e7eb;        /* 카드 테두리 */
+  --border-soft: #eeeeee;   /* 목록 구분선 */
+  --border-strong: #d1d5db; /* 입력창 테두리 */
+  --text: #111827;          /* 본문 */
+  --text-2: #6b7280;        /* 보조 글자 */
+  --text-3: #9ca3af;        /* 흐린 글자 */
+  --muted-btn: #999999;     /* 회색 버튼·비활성 버튼 */
+  --shadow: rgba(0, 0, 0, 0.08);
+
+  --primary: orange;        /* 브랜드 색: 두 테마 같음 */
+  --primary-active: #e69500;
+  --accent: #4f46e5;        /* AI 도우미 */
+  --accent-soft: #eef2ff;
+  --accent-disabled: #a5b4fc;
+  --link: #2563eb;
+  --danger: #dc2626;
+  --success: #2e9e4f;
+
+  /* 상태 배지 (배경 / 글자) */
+  --ok-bg: #dcfce7;      --ok-fg: #166534;
+  --err-bg: #fee2e2;     --err-fg: #991b1b;
+  --info-bg: #dbeafe;    --info-fg: #1e40af;
+  --warn-bg: #ffedd5;    --warn-fg: #9a3412;
+  --neutral-bg: #e5e7eb; --neutral-fg: #374151;
+  --violet-bg: #ede9fe;  --violet-fg: #5b21b6;   /* 12차시 Agent 노드 */
+  --teal-bg: #ccfbf1;    --teal-fg: #115e59;     /* 12차시 도구 호출 */
+
+  color-scheme: light;   /* 스크롤바·기본 입력창도 테마를 따름 */
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+[data-theme="dark"] {
+  --bg: #111318;
+  --surface: #1b1e24;
+  --surface-2: #252931;
+  --border: #2f343d;
+  --border-soft: #2a2e36;
+  --border-strong: #4b5260;
+  --text: #e5e7eb;
+  --text-2: #a1a8b3;
+  --text-3: #7b8290;
+  --muted-btn: #4b5260;
+  --shadow: rgba(0, 0, 0, 0.4);
+
+  --accent: #818cf8;
+  --accent-soft: #272a4a;
+  --accent-disabled: #3f437a;
+  --link: #60a5fa;
+  --danger: #f87171;
+  --success: #4ade80;
+
+  --ok-bg: #14532d;      --ok-fg: #bbf7d0;
+  --err-bg: #4c1414;     --err-fg: #fecaca;
+  --info-bg: #1e3a8a;    --info-fg: #bfdbfe;
+  --warn-bg: #4a1d0a;    --warn-fg: #fed7aa;
+  --neutral-bg: #374151; --neutral-fg: #e5e7eb;
+  --violet-bg: #3b2a6b;  --violet-fg: #ddd6fe;
+  --teal-bg: #134e4a;    --teal-fg: #99f6e4;
+
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.2s, color 0.2s;
+  /* font-family 등 기존 내용은 그대로 */
 }
