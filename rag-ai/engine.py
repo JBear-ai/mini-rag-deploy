@@ -69,11 +69,6 @@ def body_of(text: str) -> str:
     return lines[1].strip() if len(lines) > 1 and lines[0].startswith("제목:") else text.strip()
 
 
-def format_context(chunks: list[Chunk]) -> str:
-    """프롬프트에 넣을 근거 목록. LLM 이 [#글번호]로 인용할 수 있게 번호를 붙임."""
-    return "\n\n".join(f"[#{c.board_id}] {c.title} (작성자: {c.author})\n{body_of(c.text)}" for c in chunks)
-
-
 def bigrams(text: str) -> set[str]:
     """글자 2개 묶음. 공백·기호는 빼고 소문자로."""
     s = re.sub(r"[^0-9a-zA-Z가-힣]", "", text.lower())
