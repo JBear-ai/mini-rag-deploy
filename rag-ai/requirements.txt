@@ -8,3 +8,5 @@ langchain-mongodb
 langchain-openai
 pymongo
 langgraph
+pypdf
+python-multipart
