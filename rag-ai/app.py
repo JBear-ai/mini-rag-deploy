@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from pydantic import ValidationError
+from pdf_reader import PdfError, read_pdf_pages
+
 
 # 프로그램의 메인 역할을 함
 # 1. 서버 초기화: 설정, RAG엔진, LangGraph를 최초 생성
@@ -86,3 +89,28 @@ async def query(req: QueryRequest, request: Request):
         sources=result.get("sources", []),
         trace=result["trace"],
     )
+
+# [10장] 첨부 PDF 가 있는 게시글 색인 (multipart: meta=IndexRequest JSON, fileName, file=PDF)
+@app.post("/index/file", response_model=IndexResponse, dependencies=[Depends(verify_token)])
+async def index_file(request: Request, meta: str = Form(...), file: UploadFile = File(...),
+                     file_name: str = Form("", alias="fileName")):   # 한글 이름은 본문 값으로 받음
+    settings, engine = request.app.state.settings, request.app.state.engine
+    try:
+        req = IndexRequest.model_validate_json(meta)       # /index 와 같은 검증 규칙
+    except ValidationError as e:
+        raise HTTPException(status_code=422, detail=f"meta 형식 오류: {e.error_count()}건") from e
+
+    data = await file.read(settings.pdf_max_mb * 1024 * 1024 + 1)
+    if len(data) > settings.pdf_max_mb * 1024 * 1024:
+        raise HTTPException(status_code=413, detail=f"PDF 는 {settings.pdf_max_mb}MB 까지 색인합니다.")
+    try:
+        pages = await run_in_threadpool(read_pdf_pages, data, settings.pdf_max_pages)
+        n = await run_in_threadpool(engine.index, req.board_id, req.title, req.content, req.author, req.email,
+                                    file_name=file_name or file.filename or "첨부.pdf", pages=pages)
+    except PdfError as e:                                   # 사용자가 고칠 수 있는 문제 → 사유를 그대로
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except Exception as e:
+        log.exception("첨부 색인 실패")
+        raise HTTPException(status_code=502, detail=f"색인 실패: {type(e).__name__}") from e
+    log.info("첨부 색인: board=%s file=%s pages=%s chunks=%s", req.board_id, file_name, len(pages), n)
+    return IndexResponse(board_id=req.board_id, chunks=n)
