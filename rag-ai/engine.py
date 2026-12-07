@@ -12,6 +12,8 @@ class Chunk:
     author: str
     text: str
     score: float = 0.0
+    page: int = 0               # [10장] 첨부 PDF 쪽 번호 (본문 청크는 0)
+    file_name: str = ""         # [10장] 첨부 파일 이름
 
 # ───────────────────────── 공통 도우미 ─────────────────────────
 def make_splitter(settings: Settings) -> RecursiveCharacterTextSplitter:
@@ -29,6 +31,36 @@ def chunk_texts(splitter: RecursiveCharacterTextSplitter, title: str, content: s
     if not pieces:
         pieces = [""]
     return [f"제목: {title}\n{p}".strip() for p in pieces]
+
+# chunk_texts() 아래에 추가
+def chunk_pages(splitter: RecursiveCharacterTextSplitter, title: str, file_name: str,
+                pages: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """[10장] 첨부 PDF 를 쪽마다 나눠 청크로. 쪽 번호를 지키려고 쪽을 넘겨 합치지 않음."""
+    out = []
+    for page, text in pages:
+        for piece in splitter.split_text(text):
+            out.append((page, f"제목: {title} (첨부 {file_name} {page}쪽)\n{piece}"))
+    return out
+
+
+def all_chunks(splitter, board_id, title, author, content, file_name="", pages=None) -> list[Chunk]:
+    """[10장] 본문 청크 + 첨부 PDF 청크 (두 엔진이 같이 씀)"""
+    chunks = [Chunk(board_id, title, author, t) for t in chunk_texts(splitter, title, content)]
+    if pages:
+        chunks += [Chunk(board_id, title, author, t, page=p, file_name=file_name)
+                   for p, t in chunk_pages(splitter, title, file_name, pages)]
+    return chunks
+
+
+def source_label(c: Chunk) -> str:
+    """[10장] 근거 표시: 첨부 청크면 ' (첨부 a.pdf 3쪽)'"""
+    return f" (첨부 {c.file_name} {c.page}쪽)" if c.page else ""
+
+
+# format_context: LLM 에게 주는 근거에도 파일·쪽 표시
+def format_context(chunks: list[Chunk]) -> str:
+    return "\n\n".join(
+        f"[#{c.board_id}] {c.title}{source_label(c)} (작성자: {c.author})\n{body_of(c.text)}" for c in chunks)
 
 
 def body_of(text: str) -> str:
