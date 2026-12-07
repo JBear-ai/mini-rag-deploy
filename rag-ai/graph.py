@@ -68,7 +68,8 @@ def build_graph(engine, settings: Settings):  # 타입 힌트
                 best[c.board_id] = c
         sources = [
             {"board_id": c.board_id, "title": c.title, "author": c.author,
-             "snippet": body_of(c.text)[:120], "score": c.score}
+             "snippet": body_of(c.text)[:120], "score": c.score,
+             "page": c.page, "file_name": c.file_name}
             for c in sorted(best.values(), key=lambda c: c.score, reverse=True)
         ]
         return {"sources": sources, "trace": ["format"]}

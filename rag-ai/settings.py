@@ -29,3 +29,9 @@ class Settings(BaseSettings):
     mongodb_db: str = "rag"
     mongodb_collection: str = "board_chunks"
     atlas_index_name: str = "board_vector_index"
+
+    # PDF
+    pdf_max_mb: int = 10
+    pdf_max_pages: int = 30
+
+

@@ -39,6 +39,8 @@ class Source(CamelModel):
     author: str = ""
     snippet: str
     score: float
+    page: int = 0
+    file_name: str = ""
 
 # 생성 답변, 답변 거절 여부 등등
 class QueryResponse(CamelModel):
