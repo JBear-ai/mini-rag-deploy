@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from langchain_core.output_parsers import StrOutputParser  # LLM이 반환한 메시지 객체에서 답변 텍스트만 추출
 from langchain_core.prompts import ChatPromptTemplate      # LLM에게 전달할 질문과 지시문을 정해진 형식으로 구성
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -115,12 +115,6 @@ class StubEngine:
         self.store[board_id] = chunks   # 수정 시 통째로 교체
         return len(chunks)
 
-        # search() 안: 새 Chunk 를 만들지 않고 점수만 바꾼 복사본 → page·file_name(그리고 이후 차시에 늘어날 필드)이 그대로 따라감
-        scored.append(replace(c, score=round(score, 3)))
-
-        # generate(): 스텁 답변에도 출처 표시
-        return f"'{best.title}'{source_label(best)} 글에 따르면: {body} [#{best.board_id}]"
-
     def delete(self, board_id):
         return len(self.store.pop(board_id, []))
 
@@ -135,14 +129,14 @@ class StubEngine:
                 continue
             for c in chunks:
                 score = len(q & bigrams(c.text)) / len(q)
-                scored.append(Chunk(c.board_id, c.title, c.author, c.text, round(score, 3)))
+                scored.append(replace(c, score=round(score, 3)))   # [10장] page·file_name 유지
         scored.sort(key=lambda c: c.score, reverse=True)
         return scored[:k]
 
     def generate(self, question, chunks):
         best = chunks[0]
         body = body_of(best.text).replace("\n", " ")[:150]
-        return f"'{best.title}' 글에 따르면: {body} [#{best.board_id}]"
+        return f"'{best.title}'{source_label(best)} 글에 따르면: {body} [#{best.board_id}]"   # [10장]
 
     def rewrite(self, question):
         q = question
@@ -202,11 +196,6 @@ class AtlasEngine:
         self.collection.delete_many({"boardId": board_id, "version": {"$ne": version}})   # ② 성공하면 예전 청크 삭제
         return len(chunks)
 
-        # search() 의 Chunk(...) 에 두 줄 추가
-        score=round(float(score), 3),
-        page=int(doc.metadata.get("page", 0)),          # [10장]
-        file_name=doc.metadata.get("fileName", ""),     # [10장]
-
     def delete(self, board_id):
         return self.collection.delete_many({"boardId": board_id}).deleted_count
 
@@ -223,6 +212,8 @@ class AtlasEngine:
                 author=doc.metadata.get("author", ""),
                 text=doc.page_content,
                 score=round(float(score), 3),
+                page=int(doc.metadata.get("page", 0)),          # [10장]
+                file_name=doc.metadata.get("fileName", ""),     # [10장]
             )
             for doc, score in results
         ]
