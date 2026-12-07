@@ -4,6 +4,7 @@ from langchain_core.output_parsers import StrOutputParser  # LLM이 반환한 �
 from langchain_core.prompts import ChatPromptTemplate      # LLM에게 전달할 질문과 지시문을 정해진 형식으로 구성
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from settings import Settings
+from datetime import datetime, timezone
 
 @dataclass
 class Chunk:
@@ -108,10 +109,17 @@ class StubEngine:
         self.min_score = settings.stub_min_score
         self.store: dict[int, list[Chunk]] = {}     # board_id → 청크들 (재시작하면 사라짐)
 
-    def index(self, board_id, title, content, author, email):
-        texts = chunk_texts(self.splitter, title, content)
-        self.store[board_id] = [Chunk(board_id, title, author, t) for t in texts]   # 수정 시 통째로 교체
-        return len(texts)
+    def index(self, board_id, title, content, author, email, file_name="", pages=None):
+        # [10장] 첨부 PDF 가 있으면 본문 청크 + 쪽별 청크
+        chunks = all_chunks(self.splitter, board_id, title, author, content, file_name, pages)
+        self.store[board_id] = chunks   # 수정 시 통째로 교체
+        return len(chunks)
+
+        # search() 안: 새 Chunk 를 만들지 않고 점수만 바꾼 복사본 → page·file_name(그리고 이후 차시에 늘어날 필드)이 그대로 따라감
+        scored.append(replace(c, score=round(score, 3)))
+
+        # generate(): 스텁 답변에도 출처 표시
+        return f"'{best.title}'{source_label(best)} 글에 따르면: {body} [#{best.board_id}]"
 
     def delete(self, board_id):
         return len(self.store.pop(board_id, []))
@@ -181,15 +189,23 @@ class AtlasEngine:
         self.answer_chain = ANSWER_PROMPT | llm | StrOutputParser()      # 질문과 검색된 자료를 이용해 답변을 생성하는 체인
         self.rewrite_chain = REWRITE_PROMPT | llm | StrOutputParser()    # 질문을 LLM을 이용해 다시 작성하는 체인
 
-    def index(self, board_id, title, content, author, email):
-        self.collection.delete_many({"boardId": board_id})  # 수정 시 이전 청크 교체
-        texts = chunk_texts(self.splitter, title, content)
+    # AtlasEngine — index 교체 ("9차시 전 점검" ⑦의 '새 청크 먼저 넣고 예전 청크 삭제' 순서 포함)
+    def index(self, board_id, title, content, author, email, file_name="", pages=None):
+        chunks = all_chunks(self.splitter, board_id, title, author, content, file_name, pages)
+        version = datetime.now(timezone.utc).isoformat()   # 이번 색인 묶음 표시
         metadatas = [
-            {"boardId": board_id, "title": title, "author": author, "owner": email, "chunkNo": i}
-            for i in range(len(texts))
+            {"boardId": board_id, "title": title, "author": author, "owner": email, "chunkNo": i,
+             "page": c.page, "fileName": c.file_name, "version": version}   # [10장] page, fileName
+            for i, c in enumerate(chunks)
         ]
-        self.store.add_texts(texts, metadatas=metadatas)
-        return len(texts)
+        self.store.add_texts([c.text for c in chunks], metadatas=metadatas)   # ① 새 청크 먼저
+        self.collection.delete_many({"boardId": board_id, "version": {"$ne": version}})   # ② 성공하면 예전 청크 삭제
+        return len(chunks)
+
+        # search() 의 Chunk(...) 에 두 줄 추가
+        score=round(float(score), 3),
+        page=int(doc.metadata.get("page", 0)),          # [10장]
+        file_name=doc.metadata.get("fileName", ""),     # [10장]
 
     def delete(self, board_id):
         return self.collection.delete_many({"boardId": board_id}).deleted_count
