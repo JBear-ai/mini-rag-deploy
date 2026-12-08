@@ -64,6 +64,7 @@ public class BoardService {
             dto.setFileId(f.getId());
             dto.setFileName(f.getOriginalName());
         });
+        return dto;
     }
 
     // 게시글 작성
