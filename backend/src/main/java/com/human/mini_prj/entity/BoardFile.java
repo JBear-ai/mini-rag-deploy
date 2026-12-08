@@ -14,7 +14,11 @@ public class BoardFile {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "file_id")
-    private Integer id;
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "board_id", nullable = false)
+    private Board board;
 
     @Column(nullable = false, length = 255)
     private String originalName;   // 사용자가 올린 파일 이름 (화면 표시·다운로드용)
