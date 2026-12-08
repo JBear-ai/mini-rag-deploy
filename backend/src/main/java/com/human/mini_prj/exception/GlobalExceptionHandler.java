@@ -9,6 +9,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 // ErrorResponse 생성자 순서: (message, code)
 @Slf4j
@@ -69,4 +70,13 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_GATEWAY)   // 502
                 .body(new ErrorResponse(ex.getMessage(), "RAG_UNAVAILABLE"));
     }
+
+    // [RAG 10장] spring.servlet.multipart.max-file-size 를 넘는 파일 → 413
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUpload(MaxUploadSizeExceededException ex) {
+        return ResponseEntity
+                .status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(new ErrorResponse("첨부 파일은 10MB 까지 올릴 수 있습니다.", "FILE_TOO_LARGE"));
+    }
+
 }
