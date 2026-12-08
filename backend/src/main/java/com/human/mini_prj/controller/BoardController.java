@@ -3,12 +3,21 @@ package com.human.mini_prj.controller;
 import com.human.mini_prj.dto.BoardResDto;
 import com.human.mini_prj.dto.BoardWriteReqDto;
 import com.human.mini_prj.dto.PageResDto;
+import com.human.mini_prj.entity.BoardFile;
+import com.human.mini_prj.file.FileStorage;
 import com.human.mini_prj.service.BoardService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Slf4j  // log 메시지 작성 하는 용도
@@ -18,6 +27,7 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:3000")
 public class BoardController {
     private final BoardService boardService;  // 의존성 주입
+    private final FileStorage fileStorage;
 
     // 게시글 전체 조회
     @GetMapping("/list")
@@ -75,4 +85,27 @@ public class BoardController {
     ) {
         return ResponseEntity.ok(boardService.searchBoard(keyword, page, size));
     }
+
+    // 게시글 작성 + PDF 첨부
+    @PostMapping(value = "/write-with-file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Long> boardWriteWithFile(@RequestParam String title,
+                                                   @RequestParam(defaultValue = "") String content,
+                                                   @RequestParam(required = false) MultipartFile file) {
+        return ResponseEntity.ok(boardService.writeBoardWithFile(title, content, file));
+    }
+
+    @GetMapping("/file/{fileId}")
+    public ResponseEntity<Resource> boardFile(@PathVariable Long fileId) {
+        BoardFile f = boardService.getFile(fileId);
+        Resource resource = new FileSystemResource(fileStorage.path(f.getStoredName()));
+        if (!resource.exists()) {
+            throw new IllegalArgumentException("서버에 파일이 없습니다: " + f.getOriginalName());
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,   // 한글 파일 이름이 깨지지 않게 UTF-8 로
+                        ContentDisposition.inline().filename(f.getOriginalName(), StandardCharsets.UTF_8).build().toString())
+                .body(resource);
+    }
+
 }
