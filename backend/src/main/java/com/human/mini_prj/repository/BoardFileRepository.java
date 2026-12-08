@@ -10,3 +10,4 @@ public interface BoardFileRepository extends JpaRepository<BoardFile, Long> {
     Optional<BoardFile> findFirstByBoardId(Long boardId);
     List<BoardFile> findAllByBoardId(Long boardId);  // 게시글 삭제 시 파일까지 지우기
 }
+

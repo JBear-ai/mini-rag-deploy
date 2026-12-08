@@ -20,4 +20,6 @@ public class BoardResDto {
     private LocalDateTime regDate;
     private IndexStatus indexStatus;  // 색인 상태
     private String indexError;        // 색인 실패 사유
+    private Long fileId;  // PDF를 위해서 추가
+    private String fileName;  // PDF를 위해서 추가
 }
