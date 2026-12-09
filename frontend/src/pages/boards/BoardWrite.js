@@ -4,6 +4,7 @@ import styled from "styled-components";
 import AxiosApi from "../../api/AxiosApi";
 import Button from "../../components/common/Button";
 import Input from "../../components/common/Input";
+import usePdfFile from "../../hooks/usePdfFile";
 
 const Container = styled.div`
   max-width: 720px;
@@ -57,13 +58,28 @@ const CancelBtn = styled.button`
   cursor: pointer;
 `;
 
+const FileRow = styled.label`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+
+  small {
+    color: var(--danger);
+  }
+`;
+
+
 const BoardWrite = () => {
   const [title, setTitle] = useState(""); // 제목
   const [content, setContent] = useState(""); // 내용
   const nav = useNavigate(); // 페이지 이동
+  const pdf = usePdfFile(10);
+
 
   // 제목, 내용 모두 입력돼야 등록 버튼 활성화
-  const isValid = title.trim() !== "" && content.trim() !== "";
+  const isValid = title.trim() !== "" && (content.trim() !== "" || !!pdf.file) && !pdf.error;
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -75,6 +91,16 @@ const BoardWrite = () => {
       alert("로그인이 필요합니다.");
       nav("/");
       return;
+    }
+
+    if (pdf.file) {
+      try {
+        await AxiosApi.boardWriteWithFile(title, content, pdf.file);
+        alert("게시글이 등록되었습니다. PDF 색인이 끝나면 '검색 가능'으로 바뀝니다.");
+        nav("/board", { replace: true });
+      } catch (err) {
+        alert(err.response?.data?.message ?? "게시글 등록에 실패했습니다.");
+      }
     }
 
     try {
@@ -106,6 +132,11 @@ const BoardWrite = () => {
           placeholder="내용을 입력하세요"
           onChange={(e) => setContent(e.target.value)}
         />
+        <FileRow>
+          PDF 첨부 (선택, 10MB · 30쪽까지 · 텍스트가 있는 PDF)
+          <input type="file" accept="application/pdf,.pdf" onChange={pdf.onChange} />
+          {pdf.error && <small>{pdf.error}</small>}
+        </FileRow>
         <BtnRow>
           <CancelBtn type="button" onClick={() => nav(-1)}>
             취소

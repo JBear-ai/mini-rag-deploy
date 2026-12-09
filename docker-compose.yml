@@ -65,8 +65,11 @@ services:
       KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-}
       KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-}
       KAKAO_REDIRECT_URI: ${KAKAO_REDIRECT_URI:-http://localhost/oauth/kakao}
+      UPLOAD_DIR: /app/uploads
       JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m"
       TZ: Asia/Seoul
+    volumes:
+      - upload-data:/app/uploads
     healthcheck:
       # Spring(Tomcat)이 8111 포트를 열었는지 확인 (JRE 이미지에 curl이 없을 수 있어 bash 사용)
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8111"]

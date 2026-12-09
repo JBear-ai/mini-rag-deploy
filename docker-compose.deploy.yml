@@ -59,8 +59,11 @@ services:
       KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-}
       KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-}
       KAKAO_REDIRECT_URI: ${KAKAO_REDIRECT_URI:-}
+      UPLOAD_DIR: /app/uploads
       JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m"
       TZ: Asia/Seoul
+    volumes:
+      - uploads-data:/app/uploads
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8111"]
       interval: 10s

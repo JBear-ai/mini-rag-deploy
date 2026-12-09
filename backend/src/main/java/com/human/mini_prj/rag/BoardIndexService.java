@@ -2,7 +2,10 @@ package com.human.mini_prj.rag;
 
 import com.human.mini_prj.constant.IndexStatus;
 import com.human.mini_prj.entity.Board;
+import com.human.mini_prj.entity.BoardFile;
+import com.human.mini_prj.file.FileStorage;
 import com.human.mini_prj.rag.dto.IndexReqDto;
+import com.human.mini_prj.repository.BoardFileRepository;
 import com.human.mini_prj.repository.BoardRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.springframework.util.StringUtils.truncate;
 
@@ -19,6 +23,8 @@ import static org.springframework.util.StringUtils.truncate;
 public class BoardIndexService {  // 색인, 삭제
     private final BoardRepository boardRepository;
     private final RagClient ragClient;
+    private final BoardFileRepository boardFileRepository;
+    private final FileStorage fileStorage;
 
     public IndexStatus index(Long boardId) {
         Board board = boardRepository.findWithMemberById(boardId).orElse(null);
@@ -34,7 +40,12 @@ public class BoardIndexService {  // 색인, 삭제
                     board.getContent() == null ? "" : board.getContent(),
                     board.getMember().getName(),     // 카카오 회원은 닉네임
                     board.getMember().getEmail());   // 카카오 회원은 kakao_회원번호
-            int chunks = ragClient.index(req);
+            // [RAG 10장] 첨부 PDF 가 있으면 /index/file, 없으면 기존 /index
+            Optional<BoardFile> file = boardFileRepository.findFirstByBoardId(boardId);
+            int chunks = file.isPresent()
+                    ? ragClient.indexWithFile(req, fileStorage.path(file.get().getStoredName()), file.get().getOriginalName())
+                    : ragClient.index(req);
+
             boardRepository.updateIndexStatus(boardId, IndexStatus.READY, null, LocalDateTime.now());
             log.info("[RAG] 색인 완료: board={} chunks={}", boardId, chunks);
             return IndexStatus.READY;
