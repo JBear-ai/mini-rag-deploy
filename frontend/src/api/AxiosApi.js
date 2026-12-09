@@ -94,6 +94,18 @@ const AxiosApi = {
   reReindexAll: async () => {
     return await AxiosInstance.post("/admin/rag/reindex");
   },
+  // 게시글 작성 + PDF 첨부 (multipart)
+  boardWriteWithFile: async (title, content, file) => {
+    const form = new FormData();
+    form.append("title", title);
+    form.append("content", content);
+    if (file) form.append("file", file);
+    return await AxiosInstance.post("/board/write", form);
+  },
+  // 첨부 PDF 주소
+  boardFileUrl: (fileId) => `{HMS_DOMAIN}/board/file/${fileId}}`,
+
+
 };
 
 export default AxiosApi;
