@@ -136,6 +136,18 @@ const BackBtn = styled.button`
   cursor: pointer;
 `;
 
+// 첨부 파일 링크
+const FileLink = styled.a`
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--link);
+  background: var(--surface-2);
+  border-radius: 8px;
+  text-decoration: none;
+`;
+
 const IndexFail = styled.div`
   margin-top: 12px;
   padding: 10px 12px;
@@ -235,6 +247,11 @@ const BoardDetail = () => {
           <span>{board.regDate?.substring(0, 10)}</span>
         </Meta>
         <Content>{board.content}</Content>
+        {board.fileId && (
+          <FileLink href={AxiosApi.boardFileUrl(board.fileId)} target="_blank" rel="noreferrer">
+            📎 {board.fileName}
+          </FileLink>
+        )}
         {board.indexStatus === "FAILED" && (
           <IndexFail>
             AI 검색 색인 실패: {board.indexError}

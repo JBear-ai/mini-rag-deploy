@@ -129,6 +129,7 @@ const AnswerView = ({ question, result, onOpenBoard }) => {
                   {" "}
                   · {s.author} · 유사도 {s.score.toFixed(2)}
                 </Meta>
+                {s.page > 0 && ` · 📎 ${s.fileName} ${s.page}쪽`}
                 <Snippet>{s.snippet}</Snippet>
               </li>
             ))}
