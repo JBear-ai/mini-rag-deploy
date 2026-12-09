@@ -49,7 +49,7 @@ public class BoardIndexService {  // 색인, 삭제
             boardRepository.updateIndexStatus(boardId, IndexStatus.READY, null, LocalDateTime.now());
             log.info("[RAG] 색인 완료: board={} chunks={}", boardId, chunks);
             return IndexStatus.READY;
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {   // LinkageError: 라이브러리 누락(NoClassDefFoundError) 도 '색인 중'에 멈추지 않고 실패로 표시
             String reason = truncate(e.getMessage(), 500);
             boardRepository.updateIndexStatus(boardId, IndexStatus.FAILED, reason, null);
             log.error("[RAG] 색인 실패: board={} reason={}", boardId, reason);

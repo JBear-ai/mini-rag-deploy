@@ -6,9 +6,12 @@ import com.human.mini_prj.rag.dto.QueryReqDto;
 import com.human.mini_prj.rag.dto.QueryResDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -41,17 +44,26 @@ public class RagClient {
     }
 
     public int indexWithFile(IndexReqDto req, Path pdf, String fileName) {
-        MultipartBodyBuilder body = new MultipartBodyBuilder();
-        body.part("meta", req, MediaType.APPLICATION_JSON);   // /index 와 같은 JSON (필드가 늘어도 그대로 전달)
-        body.part("fileName", fileName);                      // 한글 이름은 본문 값으로 (헤더 인코딩 문제 회피)
-        body.part("file", new FileSystemResource(pdf)).contentType(MediaType.APPLICATION_PDF);
+        // MultipartBodyBuilder 는 reactive-streams 라이브러리가 있어야 동작하므로(없으면 NoClassDefFoundError)
+        // 스프링 기본 LinkedMultiValueMap 으로 multipart 본문을 만듦
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("meta", part(req, MediaType.APPLICATION_JSON));   // /index 와 같은 JSON (필드가 늘어도 그대로 전달)
+        body.add("fileName", fileName);                            // 한글 이름은 본문 값으로 (헤더 인코딩 문제 회피)
+        body.add("file", part(new FileSystemResource(pdf), MediaType.APPLICATION_PDF));
         IndexResDto res = call("첨부 색인", () -> ragRestClient.post()
                 .uri("/index/file")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
-                .body(body.build())
+                .body(body)
                 .retrieve()
                 .body(IndexResDto.class));
         return res == null ? 0 : res.chunks();
+    }
+
+    // multipart 의 한 조각: 내용 + 그 조각의 Content-Type
+    private static HttpEntity<Object> part(Object value, MediaType type) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(type);
+        return new HttpEntity<>(value, headers);
     }
 
     public void delete(Long boardId) {
