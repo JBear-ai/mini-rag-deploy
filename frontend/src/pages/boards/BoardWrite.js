@@ -101,6 +101,7 @@ const BoardWrite = () => {
       } catch (err) {
         alert(err.response?.data?.message ?? "게시글 등록에 실패했습니다.");
       }
+      return; // 첨부가 있으면 여기서 끝 (아래 일반 글쓰기까지 가면 글이 두 개 등록됨)
     }
 
     try {

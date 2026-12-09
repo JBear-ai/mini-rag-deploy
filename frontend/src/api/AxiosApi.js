@@ -100,7 +100,7 @@ const AxiosApi = {
     form.append("title", title);
     form.append("content", content);
     if (file) form.append("file", file);
-    return await AxiosInstance.post("/board/write", form);
+    return await AxiosInstance.post("/board/write-with-file", form);
   },
   // 첨부 PDF 주소
   boardFileUrl: (fileId) => `${HM_DOMAIN}/board/file/${fileId}`,
