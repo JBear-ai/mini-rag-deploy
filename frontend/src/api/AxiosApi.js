@@ -1,4 +1,4 @@
-import AxiosInstance from "./AxiosInstance";
+import AxiosInstance, { HM_DOMAIN } from "./AxiosInstance";
 
 const AxiosApi = {
   // auth controller
@@ -103,7 +103,7 @@ const AxiosApi = {
     return await AxiosInstance.post("/board/write", form);
   },
   // 첨부 PDF 주소
-  boardFileUrl: (fileId) => `{HMS_DOMAIN}/board/file/${fileId}}`,
+  boardFileUrl: (fileId) => `${HM_DOMAIN}/board/file/${fileId}`,
 
 
 };

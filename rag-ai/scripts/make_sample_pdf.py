@@ -1,4 +1,4 @@
-# scripts/make_sample_pdf.py — python scripts/make_sample_pdf.py → sample/강의계획서.pdf, sample/스캔본.pdf
+# scripts/make_sample_pdf.py — python scripts/make_sample_pdf.py → sample/강의계획서.pdf, sample/스캔본.pdf, sample/가짜.pdf
 # (pip install reportlab 필요. 한글은 reportlab 내장 글꼴 HYSMyeongJo-Medium)
 from pathlib import Path
 
@@ -32,3 +32,5 @@ def write(path: Path, pages: list[list[str]]):
 
 write(OUT / "강의계획서.pdf", PAGES)
 write(OUT / "스캔본.pdf", [[], []])   # 글자 없는 PDF (스캔본 흉내) → 색인 실패 사유 확인용
+(OUT / "가짜.pdf").write_text("이 파일은 확장자만 pdf 인 텍스트 파일입니다.", encoding="utf-8")  # PDF 아님 → 업로드 거부 확인용
+print("만듦:", OUT / "가짜.pdf")

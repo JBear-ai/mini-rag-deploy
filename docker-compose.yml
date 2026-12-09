@@ -69,7 +69,7 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms256m -Xmx512m"
       TZ: Asia/Seoul
     volumes:
-      - upload-data:/app/uploads
+      - uploads-data:/app/uploads
     healthcheck:
       # Spring(Tomcat)이 8111 포트를 열었는지 확인 (JRE 이미지에 curl이 없을 수 있어 bash 사용)
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8111"]
@@ -97,3 +97,4 @@ services:
 
 volumes:
   mysql-data:
+  uploads-data:      # 첨부 PDF (컨테이너를 다시 만들어도 유지)

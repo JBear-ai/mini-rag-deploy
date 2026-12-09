@@ -16,6 +16,7 @@ backend/.gradle/
 frontend/node_modules/
 frontend/build/
 rag-ai/.venv/
+backend/uploads/
 **/__pycache__/
 .pytest_cache/
 
